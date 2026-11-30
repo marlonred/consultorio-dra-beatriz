@@ -145,8 +145,16 @@ button,input,textarea{font:inherit;color:inherit}
 @media (max-width:640px){.place{grid-template-columns:1fr}}
 .place h3{font:500 15px/1.4 var(--sans);color:var(--ink-3);margin:0 0 8px}
 .place p{margin:0;font-size:17px}
-.place a{text-underline-offset:3px;text-decoration-color:var(--sage)}
-.place a:hover{text-decoration-color:var(--ink)}
+.map-btn{
+  display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:9px 16px 9px 12px;
+  border-radius:999px;border:1px solid var(--line);background:var(--paper);
+  font-size:15px;font-weight:500;text-decoration:none;color:var(--eucalyptus);
+  transition:border-color 180ms ease,background-color 180ms ease,transform 160ms var(--ease-out);
+  -webkit-tap-highlight-color:transparent;
+}
+.map-btn svg{width:18px;height:18px;flex-shrink:0}
+.map-btn:hover{border-color:var(--sage);background:#fff}
+.map-btn:active{transform:scale(0.97)}
 
 footer{
   max-width:1440px;margin:0 auto;padding:40px var(--gutter) calc(48px + env(safe-area-inset-bottom));
@@ -277,6 +285,28 @@ fieldset .err{margin-top:8px}
   display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-2);
   padding:12px 14px;border-radius:12px;background:var(--fog);margin-top:4px;
 }
+/* modality segmented control */
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;background:rgba(27,36,32,.06)}
+.seg-thumb{
+  position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);border-radius:10px;
+  background:var(--paper);box-shadow:0 0 0 1px rgba(27,36,32,.06),0 1px 3px rgba(27,36,32,.12);
+  transition:transform 280ms var(--ease-in-out);
+}
+.seg[data-on="1"] .seg-thumb{transform:translateX(100%)}
+.seg-opt{position:relative;z-index:1}
+.seg-opt input{position:absolute;opacity:0;pointer-events:none}
+.seg-opt label{
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px;border-radius:10px;cursor:pointer;
+  font-size:15px;color:var(--ink-3);transition:color 200ms ease,transform 160ms var(--ease-out);
+  -webkit-tap-highlight-color:transparent;user-select:none;
+}
+.seg-opt label svg{width:18px;height:18px;flex-shrink:0}
+.seg-opt label:active{transform:scale(0.97)}
+.seg-opt input:checked + label{color:var(--eucalyptus);font-weight:500}
+.seg-opt input:focus-visible + label{outline:2px solid var(--eucalyptus);outline-offset:2px}
+.seg-note{font-size:13px;color:var(--ink-3);margin:8px 2px 0;transition:opacity 160ms ease}
+.seg-note.swap{opacity:0}
+@media (prefers-reduced-motion:reduce){.seg-thumb{transition:none}}
 .summary[hidden]{display:none}
 .summary b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 
@@ -348,7 +378,7 @@ fieldset .err{margin-top:8px}
         <span class="ln in" style="--d:250ms">do diagnóstico ao cuidado.</span>
       </h1>
       <p class="in" style="--d:340ms;--dy:10px;--bl:0px;--dur:560ms">
-        Infectologia e cuidados paliativos no consultório. A primeira consulta dura cerca de uma hora: tempo para ouvir sua história inteira, explicar o tratamento e combinar os próximos passos com você e com quem cuida de você.
+        Infectologia e cuidados paliativos, no consultório ou por telemedicina. A primeira consulta dura cerca de uma hora: tempo para ouvir sua história inteira, explicar o tratamento e combinar os próximos passos com você e com quem cuida de você.
       </p>
       <div class="creds in" style="--d:420ms;--dy:0px;--bl:0px;--dur:500ms">
         <span data-c="crm">CRM-SP 000000</span>
@@ -392,7 +422,7 @@ fieldset .err{margin-top:8px}
         <ol class="steps">
           <li><b>Você escolhe o dia e o horário</b><span>Pelo formulário desta página. Leva menos de um minuto.</span></li>
           <li><b>A confirmação chega pelo WhatsApp</b><span>O pedido abre uma conversa já preenchida. A doutora responde confirmando o horário ou sugerindo outro.</span></li>
-          <li><b>A consulta</b><span>Traga exames, receitas e a lista de remédios em uso. Se quiser, venha com um familiar.</span></li>
+          <li><b>A consulta</b><span>No consultório ou por vídeo. Tenha à mão exames, receitas e a lista de remédios em uso. Se quiser, chame um familiar para participar.</span></li>
           <li><b>O acompanhamento</b><span>Retornos e ajustes de tratamento combinados na consulta, com um canal direto para dúvidas.</span></li>
         </ol>
       </section>
@@ -419,7 +449,11 @@ fieldset .err{margin-top:8px}
         <div class="place">
           <div>
             <h3>Endereço</h3>
-            <p><a data-c="addressLink" href="#" target="_blank" rel="noopener"><span data-c="address">Rua Exemplo, 123, sala 45<br>Bairro, Cidade – UF</span></a></p>
+            <p data-c="address">Rua Exemplo, 123, sala 45<br>Bairro, Cidade – UF</p>
+            <a class="map-btn" data-c="addressLink" href="#" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+              Abrir no Google Maps
+            </a>
           </div>
           <div>
             <h3>Horários</h3>
@@ -460,6 +494,20 @@ fieldset .err{margin-top:8px}
               <p class="empty">Escolha um dia para ver os horários.</p>
             </div>
             <div class="err" id="err-time"></div>
+          </fieldset>
+
+          <fieldset id="fs-mode">
+            <legend>Como prefere ser atendido</legend>
+            <div class="seg" id="seg" role="radiogroup" aria-label="Modalidade">
+              <span class="seg-thumb" aria-hidden="true"></span>
+              <div class="seg-opt"><input type="radio" name="mode" id="m0" value="Presencial" checked><label for="m0">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M10 20v-5h4v5"/><path d="M3 20h18"/></svg>
+                Presencial</label></div>
+              <div class="seg-opt"><input type="radio" name="mode" id="m1" value="Telemedicina"><label for="m1">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/></svg>
+                Telemedicina</label></div>
+            </div>
+            <p class="seg-note" id="seg-note">No consultório. O endereço está no fim da página.</p>
           </fieldset>
 
           <fieldset id="fs-kind">
@@ -534,6 +582,9 @@ const CONFIG = {
   email: "consultorio@exemplo.com.br", // recebe os pedidos via FormSubmit
   address: "Rua Exemplo, 123, sala 45<br>Bairro, Cidade – UF",
   mapsQuery: "Rua Exemplo, 123, Cidade",
+  // cole aqui o link de compartilhamento do Google Maps (ex.: https://maps.app.goo.gl/...)
+  // enquanto estiver vazio, o botão busca pelo endereço em mapsQuery
+  mapsUrl: "",
   daysAhead: 21,
   // horários por dia da semana (0 = domingo ... 6 = sábado)
   hours: {
@@ -552,7 +603,7 @@ const CONFIG = {
 /* ---------- bind config ---------- */
 document.querySelectorAll("[data-c]").forEach(el => {
   const k = el.dataset.c;
-  if (k === "addressLink") { el.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(CONFIG.mapsQuery); return; }
+  if (k === "addressLink") { el.href = CONFIG.mapsUrl || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(CONFIG.mapsQuery); return; }
   if (k === "address") { el.innerHTML = CONFIG.address; return; }
   if (CONFIG[k]) el.textContent = CONFIG[k];
 });
@@ -566,7 +617,7 @@ const fmtLong = new Intl.DateTimeFormat("pt-BR",{weekday:"long",day:"numeric",mo
 const clean = s => s.replace(".","");
 const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 
-const state = { date:null, time:null, kind:CONFIG.kinds[0] };
+const state = { date:null, time:null, kind:CONFIG.kinds[0], mode:"Presencial" };
 
 /* ---------- dates ---------- */
 const datesEl = $("#dates"), pill = $("#pill");
@@ -622,6 +673,35 @@ datesEl.addEventListener("change", e => {
 });
 addEventListener("resize", () => movePill(false));
 
+/* roda do mouse: vertical vira horizontal na faixa de datas */
+(function wheelDates(){
+  let target = null, raf = 0, snapTimer = 0;
+  const step = () => {
+    if (target === null) { raf = 0; return; }
+    const diff = target - datesEl.scrollLeft;
+    if (Math.abs(diff) < 0.5 || reduce.matches) { datesEl.scrollLeft = target; raf = 0; return; }
+    datesEl.scrollLeft += diff * 0.22;
+    raf = requestAnimationFrame(step);
+  };
+  datesEl.addEventListener("wheel", e => {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // trackpad horizontal já funciona
+    const max = datesEl.scrollWidth - datesEl.clientWidth;
+    const from = target ?? datesEl.scrollLeft;
+    const dy = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? datesEl.clientWidth : 1);
+    // nas pontas, deixa a página rolar normalmente
+    if ((dy < 0 && from <= 0) || (dy > 0 && from >= max - 1)) return;
+    e.preventDefault();
+    datesEl.style.scrollSnapType = "none";
+    target = Math.max(0, Math.min(max, from + dy));
+    if (!raf) raf = requestAnimationFrame(step);
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(() => {
+      cancelAnimationFrame(raf); raf = 0; datesEl.scrollLeft = target; target = null;
+      datesEl.style.scrollSnapType = "";
+    }, 220);
+  }, { passive:false });
+})();
+
 /* ---------- slots ---------- */
 const slotsEl = $("#slots");
 let swapTimer;
@@ -650,12 +730,31 @@ $("#kinds").innerHTML = CONFIG.kinds.map((k,i) =>
   `<div class="kind"><input type="radio" name="kind" id="k${i}" value="${k}" ${i===0?"checked":""}><label for="k${i}">${k}</label></div>`).join("");
 $("#kinds").addEventListener("change", e => { state.kind = e.target.value; });
 
+/* ---------- modality ---------- */
+const seg = $("#seg"), segNote = $("#seg-note");
+const MODE_NOTES = {
+  "Presencial": "No consultório. O endereço está no fim da página.",
+  "Telemedicina": "Por vídeo. O link da chamada chega pelo WhatsApp antes da consulta.",
+};
+let noteTimer;
+function setMode(v, animate){
+  state.mode = v;
+  seg.dataset.on = v === "Telemedicina" ? "1" : "0";
+  clearTimeout(noteTimer);
+  updateSummary();
+  if (!animate || reduce.matches) { segNote.textContent = MODE_NOTES[v]; return; }
+  segNote.classList.add("swap");
+  noteTimer = setTimeout(() => { segNote.textContent = MODE_NOTES[v]; segNote.classList.remove("swap"); }, 160);
+}
+seg.addEventListener("change", e => setMode(e.target.value, true));
+setMode("Presencial", false);
+
 /* ---------- summary ---------- */
 function updateSummary(){
   const el = $("#summary");
   if (!state.date || !state.time) { el.hidden = true; return; }
   el.hidden = false;
-  el.innerHTML = `<span>Pedido para</span> <b>${fmtLong.format(state.date)}, ${state.time}</b>`;
+  el.innerHTML = `<span>Pedido para</span> <b>${fmtLong.format(state.date)}, ${state.time}</b> <span>· ${state.mode.toLowerCase()}</span>`;
 }
 
 /* ---------- inputs ---------- */
@@ -696,12 +795,13 @@ form.addEventListener("submit", e => {
   }
 
   const when = fmtLong.format(state.date);
-  const data = { nome:name, whatsapp:phone.value, data:when, horario:state.time, tipo:state.kind, motivo:why };
+  const data = { nome:name, whatsapp:phone.value, data:when, horario:state.time, tipo:state.kind, modalidade:state.mode, motivo:why };
   const msg =
 `Olá, ${CONFIG.shortName}! Gostaria de agendar uma consulta.
 
 *Dia:* ${when}
 *Horário:* ${state.time}
+*Atendimento:* ${state.mode}
 *Tipo:* ${state.kind}
 *Nome:* ${name}
 *WhatsApp:* ${phone.value}
@@ -723,9 +823,9 @@ function sendEmail(d){
     method:"POST", keepalive:true,
     headers:{ "Content-Type":"application/json", "Accept":"application/json" },
     body: JSON.stringify({
-      _subject:`Pedido de consulta: ${d.data}, ${d.horario}`,
+      _subject:`Pedido de consulta (${d.modalidade}): ${d.data}, ${d.horario}`,
       _template:"table", _captcha:"false",
-      Nome:d.nome, WhatsApp:d.whatsapp, Dia:d.data, Horário:d.horario, Tipo:d.tipo, Motivo:d.motivo,
+      Nome:d.nome, WhatsApp:d.whatsapp, Dia:d.data, Horário:d.horario, Atendimento:d.modalidade, Tipo:d.tipo, Motivo:d.motivo,
     }),
   }).then(r => r.json()).then(j => {
     status.textContent = (j.success === "true" || j.success === true) ? "Cópia enviada por e-mail para o consultório." : "Não foi possível enviar a cópia por e-mail. O pedido pelo WhatsApp continua válido.";
@@ -751,6 +851,7 @@ function showDone(d){
   $("#done-list").innerHTML = `
     <dt>Dia</dt><dd>${d.data}</dd>
     <dt>Horário</dt><dd>${d.horario}</dd>
+    <dt>Atendimento</dt><dd>${d.modalidade}</dd>
     <dt>Tipo</dt><dd>${d.tipo}</dd>`;
   $("#wa-again").href = lastWa;
   swapView(form, done);
@@ -759,7 +860,7 @@ function showDone(d){
   if (book.getBoundingClientRect().top < 0) book.scrollIntoView({behavior:reduce.matches?"auto":"smooth",block:"start"});
 }
 $("#restart").addEventListener("click", () => {
-  form.reset(); state.date = null; state.time = null; state.kind = CONFIG.kinds[0];
+  form.reset(); state.date = null; state.time = null; state.kind = CONFIG.kinds[0]; setMode("Presencial", false);
   pill.classList.remove("on");
   slotsEl.innerHTML = `<p class="empty">Escolha um dia para ver os horários.</p>`;
   count.textContent = "0/280"; updateSummary();
