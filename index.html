@@ -122,7 +122,6 @@ button,input,textarea{font:inherit;color:inherit}
 .hero-sub{max-width:40ch;margin:0;color:var(--on-dark-2);font-size:clamp(16px,1.25vw,19px);animation:rise 900ms var(--ease-out) 650ms both}
 .hero-sub b{color:var(--on-dark);font-weight:500}
 .hero-actions{display:flex;align-items:center;gap:24px;animation:rise 900ms var(--ease-out) 750ms both}
-.hero-actions .cta{padding:16px 24px;font-size:16px}
 .ghost{color:var(--on-dark);text-decoration:none;font-size:15px;border-bottom:1px solid var(--line-dark);padding-bottom:2px;transition:border-color 200ms ease}
 .ghost:hover{border-color:var(--on-dark)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -141,7 +140,6 @@ button,input,textarea{font:inherit;color:inherit}
   .hero-foot{grid-template-columns:1fr 1fr}
   .hero-foot .cap{grid-column:1/-1;text-align:left;justify-self:start}
 }
-@media (max-width:520px){.hero-actions .ghost{display:none}.hero-actions,.hero-actions .cta{width:100%;justify-content:center}}
 
 /* ---------- manifesto ---------- */
 .manifesto{padding:clamp(96px,18vh,200px) 0 clamp(80px,14vh,160px)}
@@ -411,17 +409,6 @@ footer.dark{padding:clamp(64px,10vh,112px) 0 calc(28px + env(safe-area-inset-bot
 }
 .foot-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 32px;margin-top:clamp(28px,5vh,48px);padding-top:20px;border-top:1px solid var(--line-dark);font-size:13px;color:var(--on-dark-2)}
 
-/* mobile floating cta */
-.fab{
-  position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;
-  display:none;align-items:center;justify-content:center;gap:10px;
-  padding:16px 20px;border-radius:16px;background:var(--pollen);color:var(--ink);text-decoration:none;font-weight:500;
-  box-shadow:0 14px 32px -12px rgba(0,0,0,.45);
-  transition:transform 280ms var(--ease-out),opacity 200ms ease;
-}
-.fab:active{transform:scale(0.97)}
-.fab.hide{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
-@media (max-width:960px){.fab{display:flex}}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -467,7 +454,6 @@ footer.dark{padding:clamp(64px,10vh,112px) 0 calc(28px + env(safe-area-inset-bot
         <div class="hero-row">
           <p class="hero-sub">Infectologia e cuidados paliativos com a <b data-c="name">Dra. Beatriz Maria</b>, no consultório ou por telemedicina. Tempo para ouvir a história inteira e sair com um plano claro.</p>
           <div class="hero-actions">
-            <a class="cta" href="#agendar">Agendar consulta</a>
             <a class="ghost" href="#especialidades">Conhecer o atendimento</a>
           </div>
         </div>
@@ -685,7 +671,6 @@ footer.dark{padding:clamp(64px,10vh,112px) 0 calc(28px + env(safe-area-inset-bot
   <div class="shell">
     <div class="foot-top">
       <p>Quando for a hora, estamos aqui. Sem pressa.</p>
-      <a class="cta" href="#agendar">Agendar consulta</a>
     </div>
     <div class="wordmark" data-c="wordmark">Beatriz Maria</div>
     <div class="foot-meta">
@@ -695,7 +680,6 @@ footer.dark{padding:clamp(64px,10vh,112px) 0 calc(28px + env(safe-area-inset-bot
   </div>
 </footer>
 
-<a class="fab hide" id="fab" href="#agendar">Agendar consulta</a>
 
 <script>
 /* =========================================================
@@ -1286,14 +1270,6 @@ setMode("Presencial", false);
   addEventListener("resize", fit);
 })();
 
-/* ---------- CTA flutuante no celular ---------- */
-(function fab(){
-  const fab = $("#fab"), hero = $("#topo"), booking = $("#agendar");
-  const seen = { hero:true, booking:false };
-  const apply = () => fab.classList.toggle("hide", seen.hero || seen.booking);
-  new IntersectionObserver(([en]) => { seen.hero = en.isIntersecting; apply(); }, {threshold:0.2}).observe(hero);
-  new IntersectionObserver(([en]) => { seen.booking = en.isIntersecting; apply(); }, {threshold:0.05}).observe(booking);
-})();
 </script>
 </body>
 </html>
