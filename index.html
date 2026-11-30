@@ -237,6 +237,9 @@ legend,.label{font-size:14px;font-weight:500;color:var(--ink-2);margin-bottom:10
   scrollbar-width:none;overscroll-behavior-x:contain;
 }
 .dates::-webkit-scrollbar{display:none}
+@media (pointer:fine){.dates{cursor:grab}}
+.dates.dragging,.dates.dragging label{cursor:grabbing}
+.dates.dragging label:hover{background:transparent}
 .date{position:relative;flex:0 0 auto;scroll-snap-align:start;z-index:1}
 .date input,.slot input,.kind input,.seg-opt input{position:absolute;opacity:0;pointer-events:none}
 .date label{
@@ -1037,6 +1040,63 @@ addEventListener("resize", () => movePill(false));
       datesEl.style.scrollSnapType = "";
     }, 220);
   }, { passive:false });
+})();
+
+/* arrastar com o mouse para os lados, com inércia ao soltar */
+(function dragDates(){
+  let down = false, dragging = false, startX = 0, startLeft = 0, lastX = 0, lastT = 0, v = 0, raf = 0, suppress = false;
+  const THRESHOLD = 6;
+  const max = () => datesEl.scrollWidth - datesEl.clientWidth;
+  const endSnap = () => { datesEl.style.scrollSnapType = ""; };
+
+  datesEl.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return; // toque já rola nativamente
+    cancelAnimationFrame(raf);
+    down = true; dragging = false;
+    startX = lastX = e.clientX; startLeft = datesEl.scrollLeft; lastT = e.timeStamp; v = 0;
+  });
+  datesEl.addEventListener("pointermove", e => {
+    if (!down) return;
+    const dx = e.clientX - startX;
+    if (!dragging) {
+      if (Math.abs(dx) < THRESHOLD) return;
+      dragging = true;
+      datesEl.setPointerCapture(e.pointerId);
+      datesEl.classList.add("dragging");
+      datesEl.style.scrollSnapType = "none";
+    }
+    datesEl.scrollLeft = startLeft - dx;
+    const dt = Math.max(1, e.timeStamp - lastT);
+    v = 0.8 * ((e.clientX - lastX) / dt) + 0.2 * v; // px/ms, suavizado
+    lastX = e.clientX; lastT = e.timeStamp;
+  });
+  const release = e => {
+    if (!down) return;
+    down = false;
+    if (!dragging) return;
+    dragging = false; suppress = true;
+    datesEl.classList.remove("dragging");
+    if (datesEl.hasPointerCapture?.(e.pointerId)) datesEl.releasePointerCapture(e.pointerId);
+    if (e.timeStamp - lastT > 80) v = 0; // parou antes de soltar
+    if (reduce.matches || Math.abs(v) < 0.05) { endSnap(); return; }
+    let vel = v * 16; // px por quadro
+    const glide = () => {
+      const next = datesEl.scrollLeft - vel;
+      datesEl.scrollLeft = next;
+      vel *= 0.93;
+      if (Math.abs(vel) < 0.4 || next <= 0 || next >= max()) { endSnap(); return; }
+      raf = requestAnimationFrame(glide);
+    };
+    raf = requestAnimationFrame(glide);
+  };
+  datesEl.addEventListener("pointerup", release);
+  datesEl.addEventListener("pointercancel", release);
+  // depois de arrastar, o clique que o navegador dispara ao soltar não seleciona um dia
+  datesEl.addEventListener("click", e => {
+    if (suppress) { e.preventDefault(); e.stopPropagation(); suppress = false; }
+  }, true);
+  datesEl.addEventListener("pointerdown", () => { suppress = false; }, true);
+  datesEl.addEventListener("dragstart", e => e.preventDefault());
 })();
 
 /* ---------- slots ---------- */
